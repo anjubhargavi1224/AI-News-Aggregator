@@ -1,1 +1,1 @@
-# AI-News-Aggregator
+# AI-Reseatch-LangChain-System
