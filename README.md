@@ -1,1 +1,1 @@
-# AI-Reseatch-LangChain-System
+# AI-Research-LangChain-System
