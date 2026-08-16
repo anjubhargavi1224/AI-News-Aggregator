@@ -29,18 +29,49 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from pipeline import run_research_pipeline
-
-
 # =========================================================
 # PAGE CONFIG
 # =========================================================
+# Keep this as the first Streamlit page command.
 st.set_page_config(
     page_title="Orbia AI",
     page_icon="✦",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
+
+
+# =========================================================
+# STREAMLIT CLOUD SECRETS
+# =========================================================
+def load_cloud_secrets():
+    """
+    Make Streamlit Cloud secrets available as normal environment variables
+    before importing pipeline/agents.
+
+    This is important because agents.py creates ChatOpenAI objects during
+    module import, and LangChain expects OPENAI_API_KEY to already exist.
+    """
+    for key in ("OPENAI_API_KEY", "TAVILY_API_KEY"):
+        if os.getenv(key):
+            continue
+
+        try:
+            value = st.secrets[key]
+        except Exception:
+            value = None
+
+        if value:
+            os.environ[key] = str(value)
+
+
+load_cloud_secrets()
+
+
+# IMPORTANT:
+# pipeline imports agents.py, and agents.py initializes ChatOpenAI.
+# Therefore this import must happen only after the secrets above are loaded.
+from pipeline import run_research_pipeline
 
 
 # =========================================================
